@@ -68,13 +68,15 @@ Public Sub GopNhieuFile()
 End Sub
 
 Public Sub GopNhieuSheet()
-    Dim wb As Workbook, ws As Worksheet, dst As Worksheet, ur As Range, body As Range
+    Dim wb As Workbook, ws As Worksheet, dst As Worksheet, ur As Range, body As Range, vis As Range
     Dim ans As Long, addName As Boolean, rowOut As Long, col0 As Long, firstDone As Boolean, n As Long
+    Dim hdrRows As Long, nRows As Long, r As Long, c As Range
     If Not NeedWorkbook() Then Exit Sub
     Set wb = ActiveWorkbook
-    ans = HoiBa("Gộp dữ liệu mọi sheet đang hiện vào một sheet TỔNG HỢP mới." & vbLf & vbLf & _
-                "Các sheet có cùng DÒNG TIÊU ĐỀ ở dòng đầu?" & vbLf & _
-                "  Có: chỉ giữ dòng tiêu đề của sheet đầu tiên" & vbLf & _
+    ans = HoiBa("Gộp dữ liệu mọi sheet đang hiện vào một sheet TỔNG HỢP mới." & vbLf & _
+                "(Chỉ lấy các dòng, cột đang HIỆN; cột/dòng bị ẩn được bỏ qua.)" & vbLf & vbLf & _
+                "Các sheet có cùng DÒNG TIÊU ĐỀ?" & vbLf & _
+                "  Có: chỉ giữ tiêu đề của sheet đầu tiên" & vbLf & _
                 "  Không: nối toàn bộ dữ liệu")
     If ans = IDCANCEL Then Exit Sub
     addName = Hoi("Thêm cột ghi TÊN SHEET nguồn ở đầu mỗi dòng?")
@@ -87,15 +89,39 @@ Public Sub GopNhieuSheet()
         If Not ws Is dst And ws.Visible = xlSheetVisible Then
             If Application.WorksheetFunction.CountA(ws.UsedRange) > 0 Then
                 Set ur = ws.UsedRange
+                ' header height = tallest merged block in the first row (2-row headers)
+                hdrRows = 1
+                For Each c In ur.Rows(1).Cells
+                    If c.MergeArea.Rows.Count > hdrRows Then hdrRows = c.MergeArea.Rows.Count
+                Next
+                If hdrRows >= ur.Rows.Count Then hdrRows = 1
                 Set body = ur
                 If ans = IDYES And firstDone Then
-                    If ur.Rows.Count > 1 Then Set body = ur.Offset(1, 0).Resize(ur.Rows.Count - 1) Else Set body = Nothing
+                    If ur.Rows.Count > hdrRows Then Set body = ur.Offset(hdrRows, 0).Resize(ur.Rows.Count - hdrRows) Else Set body = Nothing
                 End If
+                Set vis = Nothing
                 If Not body Is Nothing Then
-                    dst.Cells(rowOut, col0).Resize(body.Rows.Count, body.Columns.Count).Value = body.Value
-                    If addName Then dst.Cells(rowOut, 1).Resize(body.Rows.Count, 1).Value = ws.Name
-                    If addName And ans = IDYES And Not firstDone Then dst.Cells(1, 1).Value = "Sheet nguồn"
-                    rowOut = rowOut + body.Rows.Count
+                    On Error Resume Next
+                    Set vis = body.SpecialCells(xlCellTypeVisible)
+                    On Error GoTo 0
+                End If
+                If Not vis Is Nothing Then
+                    nRows = 0
+                    For r = 1 To body.Rows.Count
+                        If Not body.Rows(r).EntireRow.Hidden Then nRows = nRows + 1
+                    Next
+                    vis.Copy
+                    dst.Cells(rowOut, col0).PasteSpecial Paste:=xlPasteValuesAndNumberFormats
+                    Application.CutCopyMode = False
+                    If addName Then
+                        If ans = IDYES And Not firstDone Then
+                            dst.Cells(1, 1).Value = "Sheet nguồn"
+                            If nRows > hdrRows Then dst.Cells(rowOut + hdrRows, 1).Resize(nRows - hdrRows, 1).Value = ws.Name
+                        Else
+                            dst.Cells(rowOut, 1).Resize(nRows, 1).Value = ws.Name
+                        End If
+                    End If
+                    rowOut = rowOut + nRows
                     firstDone = True
                     n = n + 1
                 End If
@@ -103,8 +129,11 @@ Public Sub GopNhieuSheet()
         End If
     Next
     dst.Activate
+    dst.Range("A1").Select
+    dst.UsedRange.Columns.AutoFit
     EndWork
-    Msg "Đã gộp dữ liệu của " & n & " sheet vào sheet """ & dst.Name & """ (" & rowOut - 1 & " dòng)."
+    Msg "Đã gộp dữ liệu của " & n & " sheet vào sheet """ & dst.Name & """ (" & rowOut - 1 & " dòng)." & vbLf & _
+        "Các cột, dòng đang ẩn ở sheet gốc không được chép."
 End Sub
 
 Public Sub TachSheetThanhFile()
