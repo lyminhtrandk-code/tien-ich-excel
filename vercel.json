@@ -1,0 +1,13 @@
+{
+  "buildCommand": "",
+  "outputDirectory": "site",
+  "headers": [
+    {
+      "source": "/download/(.*)",
+      "headers": [
+        { "key": "Content-Disposition", "value": "attachment" },
+        { "key": "Content-Type", "value": "application/vnd.ms-excel.addin.macroEnabled.12" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui">
+  <ribbon>
+    <tabs>
+      <tab id="tabTienIchExcel" label="Tiện ích Excel">
+
+        <group id="grpTiengViet" label="Tiếng Việt">
+          <button id="btnSapXep" size="large" label="Sắp xếp tiếng Việt" imageMso="SortUp" onAction="OnAction"
+                  screentip="Sắp xếp theo thứ tự tiếng Việt" supertip="Sắp xếp bảng theo đúng bảng chữ cái tiếng Việt (a, ă, â, b, ... đ ...). Với cột họ tên: sắp theo Tên, rồi đến Họ đệm."/>
+          <menu id="mnuKieuChu" label="Đổi kiểu chữ" imageMso="ChangeCase">
+            <button id="btnHoa" label="CHỮ HOA" onAction="OnAction"/>
+            <button id="btnThuong" label="chữ thường" onAction="OnAction"/>
+            <button id="btnHoaDauTu" label="Viết Hoa Đầu Mỗi Từ" onAction="OnAction"/>
+            <button id="btnHoaDauCau" label="Viết hoa đầu câu" onAction="OnAction"/>
+          </menu>
+          <button id="btnXoaDau" label="Xoá dấu tiếng Việt" imageMso="ClearFormatting" onAction="OnAction"
+                  supertip="Bỏ dấu các ô văn bản trong vùng chọn (Nguyễn Văn Ánh → Nguyen Van Anh)."/>
+          <button id="btnChuanHoa" label="Chuẩn hoá dữ liệu" imageMso="WatchWindow" onAction="OnAction"
+                  supertip="Bỏ khoảng trắng thừa, đưa về Unicode dựng sẵn, tuỳ chọn viết hoa đầu từ."/>
+          <menu id="mnuHoTen" label="Họ tên - Cột" imageMso="SplitCells">
+            <button id="btnTachTen" label="Tách họ tên thành 2 hoặc 3 cột" onAction="OnAction"/>
+            <button id="btnGopCot" label="Gộp nhiều cột thành một cột" onAction="OnAction"/>
+          </menu>
+          <button id="btnUnicode" label="Unicode tổ hợp → dựng sẵn" imageMso="ChangeCaseGallery" onAction="OnAction"
+                  supertip="Chuyển chữ Unicode tổ hợp (thường gặp khi chép từ web, PDF) sang Unicode dựng sẵn để tìm kiếm, lọc, so sánh đúng."/>
+        </group>
+
+        <group id="grpHam" label="Hàm">
+          <button id="btnDocSo" size="large" label="Đọc số thành chữ" imageMso="FunctionWizard" onAction="OnAction"
+                  supertip="Chèn hàm =DOCSO(ô; &quot;đồng&quot;). Ví dụ 1250000 → Một triệu hai trăm năm mươi nghìn đồng."/>
+          <button id="btnThoiGian" label="Tính năm, tháng, ngày" imageMso="CalendarInsert" onAction="OnAction"
+                  supertip="Chèn hàm =TINHTHOIGIAN(ngày bắt đầu) → 12 năm 3 tháng 5 ngày."/>
+          <button id="btnKhongDau" label="Hàm bỏ dấu" imageMso="FunctionWizard" onAction="OnAction"
+                  supertip="Chèn hàm =KHONGDAU(ô) sang cột khác, giữ nguyên dữ liệu gốc."/>
+          <button id="btnNgayThang" label="Ngày ... tháng ... năm ..." imageMso="DateAndTimeInsert" onAction="OnAction"
+                  supertip="Chèn dòng &quot;Hà Nội, ngày 20 tháng 12 năm 2026&quot; vào ô đang chọn."/>
+        </group>
+
+        <group id="grpDuLieu" label="Dữ liệu">
+          <menu id="mnuXoaDong" size="large" label="Xoá dòng" imageMso="DeleteRows">
+            <button id="btnXoaDongTrong" label="Xoá dòng trống trong vùng chọn" onAction="OnAction"/>
+            <button id="btnXoaDongDK" label="Xoá dòng theo điều kiện" onAction="OnAction"/>
+          </menu>
+          <menu id="mnuTrung" size="large" label="Trùng lặp" imageMso="RemoveDuplicates">
+            <button id="btnDanhDauTrung" label="Tô màu giá trị trùng" onAction="OnAction"/>
+            <button id="btnXoaTrung" label="Xoá giá trị trùng trên một cột" onAction="OnAction"/>
+            <button id="btnSoSanh" label="So sánh hai vùng / hai danh sách" onAction="OnAction"/>
+          </menu>
+          <button id="btnToMau" label="Tô màu xen kẽ" imageMso="ConditionalFormattingHighlightDuplicateValues" onAction="OnAction"/>
+          <button id="btnDanhSo" label="Đánh số thứ tự" imageMso="ImportSharePointList" onAction="OnAction"
+                  supertip="Đánh số 1, 2, 3... cho vùng chọn, bỏ qua các dòng đang bị ẩn hoặc lọc."/>
+          <button id="btnHoanDoi" label="Hoán đổi hai cột" imageMso="SplitCells" onAction="OnAction"/>
+          <button id="btnLuoi" label="Bật / tắt đường lưới" imageMso="Consolidate" onAction="OnAction"/>
+          <button id="btnDem" label="Thống kê vùng chọn" imageMso="WordCount" onAction="OnAction"/>
+        </group>
+
+        <group id="grpWorkbook" label="Workbook">
+          <menu id="mnuGop" size="large" label="Gộp" imageMso="MergeCells">
+            <button id="btnGopFile" label="Gộp nhiều file → một file (mỗi sheet giữ nguyên)" onAction="OnAction"/>
+            <button id="btnGopSheet" label="Gộp nhiều sheet → một sheet tổng hợp" onAction="OnAction"/>
+          </menu>
+          <menu id="mnuTach" size="large" label="Tách - Xuất" imageMso="FileSaveAs">
+            <button id="btnTachSheet" label="Tách mỗi sheet thành một file" onAction="OnAction"/>
+            <button id="btnPDF" label="Xuất ra PDF" imageMso="FileSaveAsPdf" onAction="OnAction"/>
+          </menu>
+          <menu id="mnuSheet" size="large" label="Sheet" imageMso="GridlinesGallery">
+            <button id="btnAnSheet" label="Ẩn các sheet khác" onAction="OnAction"/>
+            <button id="btnHienSheet" label="Hiện tất cả sheet đã ẩn" onAction="OnAction"/>
+            <button id="btnSheetTang" label="Sắp xếp sheet A → Z" imageMso="SortUp" onAction="OnAction"/>
+            <button id="btnSheetGiam" label="Sắp xếp sheet Z → A" imageMso="SortDown" onAction="OnAction"/>
+            <button id="btnXoaSheet" label="Xoá các sheet trống" imageMso="Delete" onAction="OnAction"/>
+          </menu>
+          <menu id="mnuLuu" size="large" label="Lưu - Đóng" imageMso="SaveAll">
+            <button id="btnLuuHet" label="Lưu tất cả workbook" onAction="OnAction"/>
+            <button id="btnDongHet" label="Đóng tất cả, không lưu" onAction="OnAction"/>
+          </menu>
+        </group>
+
+        <group id="grpThongTin" label="Thông tin">
+          <button id="btnGioiThieu" size="large" label="Giới thiệu" imageMso="HappyFace" onAction="OnAction"/>
+        </group>
+
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

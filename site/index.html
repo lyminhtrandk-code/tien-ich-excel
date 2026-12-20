@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiện ích Excel - xử lý dữ liệu tiếng Việt trong Excel</title>
+<meta name="description" content="Add-in Excel miễn phí, mã nguồn mở: sắp xếp tiếng Việt, tách họ tên, bỏ dấu, đọc số thành chữ, gộp và tách file, xuất PDF.">
+<style>
+  :root {
+    --bg: #f6f7f4; --card: #ffffff; --ink: #1d2521; --muted: #5b6660; --line: #e2e6e1;
+    --green: #1e7145; --green-2: #2f8f5b; --green-soft: #e6f2ea; --accent: #f2b544;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
+  a { color: var(--green); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+
+  header.top { position: sticky; top: 0; z-index: 10; background: rgba(246,247,244,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--ink); }
+  .logo { width: 30px; height: 30px; border-radius: 7px; background: var(--green); display: grid; place-items: center; color: #fff; font-size: 15px; font-weight: 800; }
+  nav a { margin-left: 22px; text-decoration: none; color: var(--muted); font-size: 15px; }
+  nav a:hover { color: var(--green); }
+
+  .hero { padding: 72px 0 56px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  .tag { display: inline-block; background: var(--green-soft); color: var(--green); font-weight: 600; font-size: 13px; padding: 4px 12px; border-radius: 99px; }
+  h1 { font-size: 44px; line-height: 1.15; margin: 16px 0 14px; letter-spacing: -.5px; }
+  h1 em { font-style: normal; color: var(--green); }
+  .lead { font-size: 18px; color: var(--muted); margin: 0 0 28px; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 10px; font-weight: 600; text-decoration: none; font-size: 16px; }
+  .btn.primary { background: var(--green); color: #fff; box-shadow: 0 6px 18px rgba(30,113,69,.25); }
+  .btn.primary:hover { background: var(--green-2); }
+  .btn.ghost { border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .meta { margin-top: 14px; font-size: 13.5px; color: var(--muted); }
+
+  /* mock Excel ribbon */
+  .mock { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 50px rgba(29,37,33,.10); overflow: hidden; }
+  .mock .bar { background: var(--green); color: #fff; font-size: 13px; padding: 8px 14px; display: flex; gap: 18px; }
+  .mock .bar span { opacity: .75; } .mock .bar b { border-bottom: 2px solid #fff; padding-bottom: 2px; }
+  .ribbon { display: flex; gap: 0; padding: 12px 6px 6px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .grp { padding: 0 10px; border-right: 1px solid var(--line); min-width: 120px; }
+  .grp:last-child { border-right: 0; }
+  .grp ul { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
+  .grp li { padding: 2px 0; white-space: nowrap; }
+  .grp li::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--green-soft); border: 1px solid #b9d9c4; margin-right: 6px; vertical-align: -1px; }
+  .grp .gname { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  .sheet { display: grid; grid-template-columns: 38px 1.6fr 1fr 1.8fr; font-size: 13px; }
+  .sheet div { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 5px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet .h { background: #f1f3f0; color: var(--muted); text-align: center; font-size: 12px; }
+  .sheet .f { color: var(--green); font-weight: 600; }
+
+  section { padding: 64px 0; }
+  section.alt { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: -.3px; }
+  .sub { color: var(--muted); margin: 0 0 32px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  section.alt .card { background: var(--bg); }
+  .card h3 { margin: 0 0 10px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .card h3 .ic { width: 30px; height: 30px; border-radius: 8px; background: var(--green-soft); color: var(--green); display: grid; place-items: center; font-size: 15px; }
+  .card ul { margin: 0; padding-left: 18px; color: var(--muted); }
+  .card li { margin: 4px 0; }
+  .card li b { color: var(--ink); font-weight: 600; }
+
+  table.fx { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 15px; }
+  table.fx th, table.fx td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.fx th { background: #f1f3f0; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+  table.fx tr:last-child td { border-bottom: 0; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; background: var(--green-soft); color: var(--green); padding: 2px 6px; border-radius: 5px; font-size: 14px; }
+
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  ol.steps li { counter-increment: s; position: relative; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 16px 62px; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 18px; top: 15px; width: 30px; height: 30px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  ol.steps b { display: block; margin-bottom: 2px; }
+  ol.steps span { color: var(--muted); }
+  .note { margin-top: 18px; background: #fff7e6; border: 1px solid #f3d9a4; border-radius: 12px; padding: 14px 18px; font-size: 15px; }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+  details summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 2px; }
+
+  footer { padding: 34px 0 44px; color: var(--muted); font-size: 14px; text-align: center; }
+
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    h1 { font-size: 34px; }
+    .grid { grid-template-columns: 1fr; }
+    nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><span class="logo">X</span> Tiện ích Excel</a>
+    <nav>
+      <a href="#tinh-nang">Tính năng</a>
+      <a href="#ham">Hàm</a>
+      <a href="#cai-dat">Cài đặt</a>
+      <a href="#hoi-dap">Hỏi đáp</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">Miễn phí · Mã nguồn mở · Không cần đăng ký</span>
+      <h1>Xử lý dữ liệu <em>tiếng Việt</em> trong Excel chỉ với một cú nhấp</h1>
+      <p class="lead">Thêm một thẻ mới trên thanh Ribbon với 35 công cụ: sắp xếp đúng thứ tự tiếng Việt, tách họ tên, bỏ dấu, đọc số thành chữ, gộp và tách file, xuất PDF.</p>
+      <div class="btns">
+        <a class="btn primary" href="download/TienIchExcel.xlam" download>⬇ Tải TienIchExcel.xlam</a>
+        <a class="btn ghost" href="#cai-dat">Hướng dẫn cài đặt</a>
+      </div>
+      <p class="meta">Phiên bản 1.0.0 · Excel 2010 trở lên trên Windows · Giấy phép MIT</p>
+    </div>
+
+    <div class="mock" aria-hidden="true">
+      <div class="bar"><span>Trang đầu</span><span>Chèn</span><span>Dữ liệu</span><b>Tiện ích Excel</b></div>
+      <div class="ribbon">
+        <div class="grp"><ul><li>Sắp xếp tiếng Việt</li><li>Đổi kiểu chữ</li><li>Xoá dấu</li><li>Tách họ tên</li></ul><div class="gname">Tiếng Việt</div></div>
+        <div class="grp"><ul><li>Đọc số thành chữ</li><li>Tính năm, tháng</li><li>Ngày tháng năm</li></ul><div class="gname">Hàm</div></div>
+        <div class="grp"><ul><li>Xoá dòng</li><li>Trùng lặp</li><li>Đánh số</li></ul><div class="gname">Dữ liệu</div></div>
+      </div>
+      <div class="sheet">
+        <div class="h"></div><div class="h">A</div><div class="h">B</div><div class="h">C</div>
+        <div class="h">1</div><div><b>Họ và tên</b></div><div><b>Số tiền</b></div><div><b>Bằng chữ</b></div>
+        <div class="h">2</div><div>Bùi Thị Ánh</div><div>1.250.000</div><div class="f">Một triệu hai trăm năm mươi nghìn đồng</div>
+        <div class="h">3</div><div>Đặng Văn Bình</div><div>305.000</div><div class="f">Ba trăm linh năm nghìn đồng</div>
+        <div class="h">4</div><div>Nguyễn Thu Hà</div><div>21.000</div><div class="f">Hai mươi mốt nghìn đồng</div>
+        <div class="h">5</div><div>Trần Minh Khoa</div><div>15.000</div><div class="f">Mười lăm nghìn đồng</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="tinh-nang" class="alt">
+  <div class="wrap">
+    <h2>Tính năng</h2>
+    <p class="sub">Mọi công cụ nằm trong thẻ <b>Tiện ích Excel</b>, chia thành 4 nhóm.</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="ic">Aa</span>Tiếng Việt</h3>
+        <ul>
+          <li><b>Sắp xếp tiếng Việt</b>: đúng thứ tự a, ă, â, b, … đ …; với cột họ tên sẽ sắp theo Tên rồi đến Họ đệm</li>
+          <li><b>Đổi kiểu chữ</b>: CHỮ HOA, chữ thường, Viết Hoa Đầu Từ, Viết hoa đầu câu</li>
+          <li><b>Xoá dấu</b>: Nguyễn Văn Ánh → Nguyen Van Anh</li>
+          <li><b>Chuẩn hoá</b>: bỏ khoảng trắng thừa, đưa về một kiểu Unicode thống nhất</li>
+          <li><b>Tách họ tên</b> thành 2 hoặc 3 cột, <b>gộp</b> nhiều cột thành một</li>
+          <li><b>Unicode tổ hợp → dựng sẵn</b>: sửa chữ chép từ web, PDF bị lọc sai, tìm không thấy</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="ic">ƒx</span>Hàm</h3>
+        <ul>
+          <li><b>Đọc số thành chữ</b>: chèn hàm <code>=DOCSO()</code> cho cả cột</li>
+          <li><b>Tính năm, tháng, ngày</b>: tuổi, thâm niên công tác bằng <code>=TINHTHOIGIAN()</code></li>
+          <li><b>Hàm bỏ dấu</b> <code>=KHONGDAU()</code>, giữ nguyên dữ liệu gốc</li>
+          <li><b>Ngày … tháng … năm …</b>: chèn dòng địa danh, ngày tháng cho văn bản</li>
+          <li>Có thể chỉ ghi kết quả (không giữ công thức) để gửi cho người chưa cài tiện ích</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="ic">▦</span>Dữ liệu</h3>
+        <ul>
+          <li><b>Xoá dòng trống</b> hoặc <b>xoá dòng theo điều kiện</b> (giống hệt / có chứa)</li>
+          <li><b>Tô màu giá trị trùng</b>, <b>xoá trùng</b> giữ lại lần đầu</li>
+          <li><b>So sánh hai danh sách</b>: tô màu tên có / không có trong danh sách kia</li>
+          <li><b>Đánh số thứ tự</b> bỏ qua dòng đang lọc; <b>tô màu xen kẽ</b></li>
+          <li><b>Hoán đổi hai cột</b>, <b>bật / tắt đường lưới</b>, <b>thống kê vùng chọn</b></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="ic">⧉</span>Workbook</h3>
+        <ul>
+          <li><b>Gộp nhiều file</b> thành một file, mỗi sheet giữ nguyên</li>
+          <li><b>Gộp nhiều sheet</b> vào một sheet tổng hợp (tuỳ chọn ghi tên sheet nguồn)</li>
+          <li><b>Tách mỗi sheet</b> thành một file .xlsx riêng</li>
+          <li><b>Xuất PDF</b> sheet đang mở hoặc cả workbook</li>
+          <li><b>Ẩn / hiện / sắp xếp / xoá sheet trống</b>; <b>lưu tất cả</b>, <b>đóng tất cả</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ham">
+  <div class="wrap">
+    <h2>Hàm dùng trực tiếp trong ô</h2>
+    <p class="sub">Khi đã cài tiện ích, gõ các hàm này như hàm Excel bình thường.</p>
+    <table class="fx">
+      <tr><th>Công thức</th><th>Kết quả</th></tr>
+      <tr><td><code>=DOCSO(1250000)</code></td><td>Một triệu hai trăm năm mươi nghìn đồng</td></tr>
+      <tr><td><code>=DOCSO(A2; "")</code></td><td>Đọc số trong ô A2, không kèm đơn vị</td></tr>
+      <tr><td><code>=DOCSO(25; "học sinh")</code></td><td>Hai mươi lăm học sinh</td></tr>
+      <tr><td><code>=KHONGDAU("Đặng Thị Hường")</code></td><td>Dang Thi Huong</td></tr>
+      <tr><td><code>=TINHTHOIGIAN(B2)</code></td><td>Khoảng thời gian từ ngày trong B2 đến hôm nay, ví dụ 12 năm 3 tháng 5 ngày</td></tr>
+      <tr><td><code>=TINHTHOIGIAN(B2; C2)</code></td><td>Khoảng thời gian giữa hai ngày</td></tr>
+    </table>
+    <p class="meta">Dấu ngăn cách tham số là <code>;</code> hay <code>,</code> tuỳ cài đặt vùng miền của máy.</p>
+  </div>
+</section>
+
+<section id="cai-dat" class="alt">
+  <div class="wrap">
+    <h2>Cài đặt trong 1 phút</h2>
+    <p class="sub">Không cần quyền quản trị, không cài thêm phần mềm.</p>
+    <ol class="steps">
+      <li><b>Tải file</b><span>Bấm nút “Tải TienIchExcel.xlam” ở đầu trang, lưu vào một thư mục cố định, ví dụ <code>Documents\TienIchExcel</code>.</span></li>
+      <li><b>Bỏ chặn file</b><span>Nhấp phải vào file → <b>Properties</b> → tích ô <b>Unblock</b> (Bỏ chặn) → OK. Windows chặn macro trong file tải từ Internet nên phải làm bước này.</span></li>
+      <li><b>Bật add-in trong Excel</b><span>Mở Excel → <b>File</b> → <b>Options</b> → <b>Add-ins</b> → ở ô <b>Manage</b> chọn <b>Excel Add-ins</b> → <b>Go…</b> → <b>Browse…</b> → chọn file vừa tải → OK.</span></li>
+      <li><b>Dùng ngay</b><span>Thẻ <b>Tiện ích Excel</b> xuất hiện trên Ribbon và tự mở mỗi lần bạn khởi động Excel.</span></li>
+    </ol>
+    <div class="note"><b>Lưu ý:</b> thao tác của tiện ích (cũng như mọi macro) không hoàn tác được bằng Ctrl+Z. Hãy lưu file trước khi xử lý dữ liệu quan trọng.</div>
+  </div>
+</section>
+
+<section id="hoi-dap">
+  <div class="wrap">
+    <h2>Hỏi đáp</h2>
+    <p class="sub">Một số câu hỏi hay gặp.</p>
+    <details><summary>Cài xong nhưng không thấy thẻ “Tiện ích Excel”?</summary>
+      <p>Thường là do file còn bị Windows chặn. Đóng Excel, làm lại bước 2 (Unblock), rồi mở lại Excel. Nếu vẫn không thấy, vào File → Options → Add-ins, kiểm tra TienIchExcel có nằm trong danh sách “Disabled Application Add-ins” không.</p></details>
+    <details><summary>Gửi file có hàm =DOCSO cho người khác thì sao?</summary>
+      <p>Máy chưa cài tiện ích sẽ thấy lỗi #NAME?. Khi chèn hàm bằng nút trên Ribbon, chọn “Không” ở câu hỏi giữ công thức để chỉ ghi kết quả dạng chữ, khi đó ai mở file cũng xem được.</p></details>
+    <details><summary>Có chạy trên Excel cho Mac hoặc Excel Online không?</summary>
+      <p>Chưa. Tiện ích viết bằng VBA và dùng một số hàm của Windows, nên chỉ chạy trên Excel 2010 trở lên trên Windows (cả bản 32-bit và 64-bit).</p></details>
+    <details><summary>Có thu thập dữ liệu hay cần mạng Internet không?</summary>
+      <p>Không. Tiện ích chạy hoàn toàn trên máy bạn, không kết nối mạng, không cần đăng ký hay kích hoạt.</p></details>
+    <details><summary>Muốn xem hoặc sửa mã nguồn?</summary>
+      <p>Toàn bộ mã nguồn (VBA, giao diện Ribbon, script đóng gói) được công khai theo giấy phép MIT. Bạn được tự do dùng, sửa và chia sẻ lại.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Tiện ích Excel · Phiên bản 1.0.0 · Miễn phí, mã nguồn mở theo giấy phép MIT</div>
+</footer>
+
+</body>
+</html>
