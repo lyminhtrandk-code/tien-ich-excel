@@ -195,31 +195,31 @@ End Sub
 Public Sub GopCot()
     Dim src As Range, ws As Worksheet, body As Range, hdr As Range, dst As Range, sep As String, cancel As Boolean
     Dim arr As Variant, out() As Variant, i As Long, j As Long, s As String, v As String, c As Long
+    Dim colRng As Range, inside As Range, nCols As Long, wAdd As Double
 
     If TypeName(Selection) <> "Range" Then Msg "Hãy chọn các cột cần gộp.", MB_ICONWARN: Exit Sub
     Set src = TrimToUsed(Selection.Areas(1))
     If src Is Nothing Then Msg "Vùng chọn không có dữ liệu.", MB_ICONWARN: Exit Sub
     If src.Columns.Count < 2 Then
-        Msg "Hãy chọn một vùng gồm từ 2 cột liền nhau trở lên (ví dụ: Họ | Đệm | Tên).", MB_ICONWARN
+        Msg "Hãy chọn một vùng gồm từ 2 cột liền nhau trở lên (ví dụ: Họ và đệm | Tên).", MB_ICONWARN
         Exit Sub
     End If
     sep = AskText("Ký tự nối giữa các cột (mặc định là một dấu cách)." & vbLf & _
-                  "Kết quả được ghi vào một cột MỚI chèn bên phải vùng chọn, không ghi đè dữ liệu.", " ", cancel)
+                  "Kết quả ghi vào CỘT ĐẦU của vùng chọn; các cột còn lại được xoá.", " ", cancel)
     If cancel Then Exit Sub
     If Len(sep) = 0 Then sep = " "
 
     Set ws = src.Worksheet
     Set body = src
     Set hdr = FindHeader(src, body)
+    nCols = src.Columns.Count
+    c = src.Column
 
-    BeginWork
-    c = src.Column + src.Columns.Count
-    ws.Columns(c).Insert Shift:=xlToRight, CopyOrigin:=xlFormatFromLeftOrAbove
     arr = body.Value
     ReDim out(1 To body.Rows.Count, 1 To 1)
     For i = 1 To body.Rows.Count
         s = ""
-        For j = 1 To body.Columns.Count
+        For j = 1 To nCols
             If Not IsError(arr(i, j)) Then
                 v = Trim$(CStr(arr(i, j)))
                 If Len(v) > 0 Then
@@ -230,12 +230,27 @@ Public Sub GopCot()
         Next
         out(i, 1) = SafeText(s)
     Next
+
+    BeginWork
     Set dst = ws.Cells(body.Row, c).Resize(body.Rows.Count, 1)
     dst.Value = out
-    If Not hdr Is Nothing Then WriteHeaders hdr.Offset(0, src.Columns.Count - 1), Array("Họ và tên")
-    ws.Columns(c).AutoFit
+    ' Remove the other columns: whole column when it holds nothing outside this table block,
+    ' otherwise only clear the merged cells so nothing else is lost.
+    For j = nCols To 2 Step -1
+        Set colRng = ws.Columns(c + j - 1)
+        Set inside = body.Columns(j)
+        If Not hdr Is Nothing Then Set inside = Union(inside, Intersect(hdr.EntireRow, colRng))
+        If Application.WorksheetFunction.CountA(colRng) = Application.WorksheetFunction.CountA(inside) Then
+            wAdd = wAdd + colRng.ColumnWidth
+            colRng.Delete
+        Else
+            body.Columns(j).ClearContents
+        End If
+    Next
+    If wAdd > 0 Then ws.Columns(c).ColumnWidth = Application.WorksheetFunction.Min(255, ws.Columns(c).ColumnWidth + wAdd)
     EndWork
     dst.Select
+    Application.StatusBar = "Đã gộp " & nCols & " cột vào cột " & Split(ws.Cells(1, c).Address(True, False), "$")(0) & "."
 End Sub
 
 ' True when a cell looks like a "Ho va ten" style header
