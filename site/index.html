@@ -213,7 +213,7 @@
     <ol class="steps">
       <li><b>Tải file</b><span>Bấm nút “Tải TienIchExcel.xlam” ở đầu trang, lưu vào một thư mục cố định, ví dụ <code>Documents\TienIchExcel</code>.</span></li>
       <li><b>Bỏ chặn file</b><span>Nhấp phải vào file → <b>Properties</b> → tích ô <b>Unblock</b> (Bỏ chặn) → OK. Windows chặn macro trong file tải từ Internet nên phải làm bước này.</span></li>
-      <li><b>Bật add-in trong Excel</b><span>Mở Excel → <b>File</b> → <b>Options</b> → <b>Add-ins</b> → ở ô <b>Manage</b> chọn <b>Excel Add-ins</b> → <b>Go…</b> → <b>Browse…</b> → chọn file vừa tải → OK.</span></li>
+      <li><b>Bật add-in trong Excel</b><span>Mở Excel → <b>File</b> → <b>Options</b> → <b>Add-ins</b> → ở ô <b>Manage</b> chọn <b>Excel Add-ins</b> → <b>Go…</b> → <b>Browse…</b> → chọn file vừa tải → OK. <b>Không bấm đúp</b> vào file để mở.</span></li>
       <li><b>Dùng ngay</b><span>Thẻ <b>Tiện ích Excel</b> xuất hiện trên Ribbon và tự mở mỗi lần bạn khởi động Excel.</span></li>
     </ol>
     <div class="note"><b>Lưu ý:</b> thao tác của tiện ích (cũng như mọi macro) không hoàn tác được bằng Ctrl+Z. Hãy lưu file trước khi xử lý dữ liệu quan trọng.</div>
@@ -226,6 +226,8 @@
     <p class="sub">Một số câu hỏi hay gặp.</p>
     <details><summary>Cài xong nhưng không thấy thẻ “Tiện ích Excel”?</summary>
       <p>Thường là do file còn bị Windows chặn. Đóng Excel, làm lại bước 2 (Unblock), rồi mở lại Excel. Nếu vẫn không thấy, vào File → Options → Add-ins, kiểm tra TienIchExcel có nằm trong danh sách “Disabled Application Add-ins” không.</p></details>
+    <details><summary>Bấm đúp vào file thì báo “This file type is not supported in Protected View”?</summary>
+      <p>Đừng bấm đúp để mở file .xlam. Hãy bỏ chặn file (nhấp phải → Properties → tích Unblock → OK) rồi cài qua File → Options → Add-ins → Go… → Browse… như ở bước 3. Excel mở file tải từ Internet ở chế độ Protected View, mà chế độ này không mở được file add-in.</p></details>
     <details><summary>Gửi file có hàm =DOCSO cho người khác thì sao?</summary>
       <p>Máy chưa cài tiện ích sẽ thấy lỗi #NAME?. Khi chèn hàm bằng nút trên Ribbon, chọn “Không” ở câu hỏi giữ công thức để chỉ ghi kết quả dạng chữ, khi đó ai mở file cũng xem được.</p></details>
     <details><summary>Có chạy trên Excel cho Mac hoặc Excel Online không?</summary>
