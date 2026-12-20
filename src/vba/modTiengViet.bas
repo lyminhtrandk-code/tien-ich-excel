@@ -143,7 +143,8 @@ Public Sub TachHoTen()
     n = AskNumber("Tách họ tên thành mấy cột?" & vbLf & _
                   "   2  =  Họ và đệm | Tên" & vbLf & _
                   "   3  =  Họ | Tên đệm | Tên" & vbLf & vbLf & _
-                  "Các cột mới được CHÈN ngay bên phải cột họ tên; dữ liệu cũ không bị ghi đè.", 2, cancel)
+                  "Cột họ tên giữ phần đầu; chèn thêm 1 cột (hoặc 2 cột) bên phải." & vbLf & _
+                  "Các cột khác tự dịch sang phải, không bị ghi đè.", 2, cancel)
     If cancel Then Exit Sub
     If n <> 2 And n <> 3 Then Msg "Chỉ nhập 2 hoặc 3.", MB_ICONWARN: Exit Sub
     cols = n
@@ -155,7 +156,7 @@ Public Sub TachHoTen()
 
     BeginWork
     c = src.Column
-    ws.Range(ws.Columns(c + 1), ws.Columns(c + cols)).Insert Shift:=xlToRight, CopyOrigin:=xlFormatFromLeftOrAbove
+    ws.Range(ws.Columns(c + 1), ws.Columns(c + cols - 1)).Insert Shift:=xlToRight, CopyOrigin:=xlFormatFromLeftOrAbove
 
     arr = Values2D(body)
     ReDim out(1 To body.Rows.Count, 1 To cols)
@@ -179,16 +180,16 @@ Public Sub TachHoTen()
             End If
         End If
     Next
-    Set dst = ws.Cells(body.Row, c + 1).Resize(body.Rows.Count, cols)
+    Set dst = ws.Cells(body.Row, c).Resize(body.Rows.Count, cols)
     dst.Value = out
-    WriteHeaders hdr, labels
-    For j = 1 To cols
+    MergeHeader hdr, cols
+    For j = 1 To cols - 1
         ws.Columns(c + j).AutoFit
         If ws.Columns(c + j).ColumnWidth < 8 Then ws.Columns(c + j).ColumnWidth = 8
     Next
     EndWork
     dst.Select
-    Application.StatusBar = "Đã chèn " & cols & " cột mới bên phải cột họ tên."
+    Application.StatusBar = "Đã tách họ tên: thêm " & (cols - 1) & " cột bên phải."
 End Sub
 
 Public Sub GopCot()
@@ -265,6 +266,24 @@ Private Function FindHeader(ByVal src As Range, ByRef body As Range) As Range
         If IsNameHeader(h.Cells(1, 1).Value) Or (h.Cells(1, 1).Font.Bold = True And src.Cells(1, 1).Font.Bold <> True And VarType(h.Cells(1, 1).Value) = vbString) Then Set FindHeader = h
     End If
 End Function
+
+' Widens the header hdr (e.g. "Ho va ten") over cols columns as one merged block
+Private Sub MergeHeader(ByVal hdr As Range, ByVal cols As Long)
+    Dim j As Long, v As Variant, blk As Range
+    If hdr Is Nothing Or cols < 2 Then Exit Sub
+    v = hdr.Cells(1, 1).Value
+    For j = 1 To cols - 1
+        hdr.Copy Destination:=hdr.Offset(0, j)
+    Next
+    Set blk = hdr.Resize(hdr.Rows.Count, hdr.Columns.Count * cols)
+    Application.DisplayAlerts = False
+    blk.UnMerge
+    blk.Merge
+    Application.DisplayAlerts = True
+    blk.Cells(1, 1).Value = v
+    blk.HorizontalAlignment = xlCenter
+    blk.VerticalAlignment = xlCenter
+End Sub
 
 ' Writes labels into new header cells to the right of hdr, copying its format and merge
 Private Sub WriteHeaders(ByVal hdr As Range, ByVal labels As Variant)
