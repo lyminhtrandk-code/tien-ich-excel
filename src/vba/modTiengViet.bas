@@ -127,42 +127,51 @@ End Sub
 ' ---------- split / join names ----------
 
 Public Sub TachHoTen()
-    Dim src As Range, dst As Range, ans As Long, cols As Long
-    Dim arr As Variant, out() As Variant, i As Long, k As Long, s As String, w As Variant, n As Long, dem As String
-    Set src = SelectedRange()
-    If src Is Nothing Then Exit Sub
-    If src.Areas.Count > 1 Or src.Columns.Count > 1 Then
-        Msg "Hãy chọn đúng MỘT cột chứa họ và tên.", MB_ICONWARN
+    Dim src As Range, ws As Worksheet, body As Range, hdr As Range, dst As Range
+    Dim cols As Long, n As Double, cancel As Boolean, c As Long, j As Long, i As Long, k As Long
+    Dim arr As Variant, out() As Variant, w As Variant, cnt As Long, s As String, dem As String, labels As Variant
+
+    If TypeName(Selection) <> "Range" Then Msg "Hãy chọn cột họ tên cần tách.", MB_ICONWARN: Exit Sub
+    Set src = Selection.Areas(1)
+    If src.Columns.Count > 1 Then
+        Msg "Hãy chọn các ô của MỘT cột chứa họ và tên.", MB_ICONWARN
         Exit Sub
     End If
-    ans = HoiBa("Chọn kiểu tách:" & vbLf & _
-                "  Có: 2 cột  ->  Họ và đệm | Tên" & vbLf & _
-                "  Không: 3 cột  ->  Họ | Tên đệm | Tên")
-    If ans = IDCANCEL Then Exit Sub
-    If ans = IDYES Then cols = 2 Else cols = 3
+    Set src = TrimToUsed(src)
+    If src Is Nothing Then Msg "Vùng chọn không có dữ liệu.", MB_ICONWARN: Exit Sub
 
-    Set dst = AskRange("Chọn ô đầu tiên để ghi kết quả:", src.Cells(1, 1).Offset(0, 1))
-    If dst Is Nothing Then Exit Sub
-    Set dst = dst.Cells(1, 1).Resize(src.Rows.Count, cols)
-    If Application.WorksheetFunction.CountA(dst) > 0 Then
-        If Not Hoi("Vùng kết quả " & dst.Address(False, False) & " đang có dữ liệu. Ghi đè?") Then Exit Sub
-    End If
+    n = AskNumber("Tách họ tên thành mấy cột?" & vbLf & _
+                  "   2  =  Họ và đệm | Tên" & vbLf & _
+                  "   3  =  Họ | Tên đệm | Tên" & vbLf & vbLf & _
+                  "Các cột mới được CHÈN ngay bên phải cột họ tên; dữ liệu cũ không bị ghi đè.", 2, cancel)
+    If cancel Then Exit Sub
+    If n <> 2 And n <> 3 Then Msg "Chỉ nhập 2 hoặc 3.", MB_ICONWARN: Exit Sub
+    cols = n
+    If cols = 2 Then labels = Array("Họ và đệm", "Tên") Else labels = Array("Họ", "Tên đệm", "Tên")
 
-    arr = Values2D(src)
-    ReDim out(1 To src.Rows.Count, 1 To cols)
-    For i = 1 To src.Rows.Count
+    Set ws = src.Worksheet
+    Set body = src
+    Set hdr = FindHeader(src, body)
+
+    BeginWork
+    c = src.Column
+    ws.Range(ws.Columns(c + 1), ws.Columns(c + cols)).Insert Shift:=xlToRight, CopyOrigin:=xlFormatFromLeftOrAbove
+
+    arr = Values2D(body)
+    ReDim out(1 To body.Rows.Count, 1 To cols)
+    For i = 1 To body.Rows.Count
         If Not IsError(arr(i, 1)) Then
             s = CleanText(CStr(arr(i, 1)))
             If Len(s) > 0 Then
                 w = Split(s, " ")
-                n = UBound(w) + 1
-                out(i, cols) = w(n - 1)
+                cnt = UBound(w) + 1
+                out(i, cols) = w(cnt - 1)
                 If cols = 2 Then
-                    If n > 1 Then out(i, 1) = Trim$(Left$(s, Len(s) - Len(w(n - 1))))
+                    If cnt > 1 Then out(i, 1) = Trim$(Left$(s, Len(s) - Len(w(cnt - 1))))
                 Else
-                    If n > 1 Then out(i, 1) = w(0)
+                    If cnt > 1 Then out(i, 1) = w(0)
                     dem = ""
-                    For k = 1 To n - 2
+                    For k = 1 To cnt - 2
                         dem = dem & " " & w(k)
                     Next
                     out(i, 2) = Trim$(dem)
@@ -170,34 +179,46 @@ Public Sub TachHoTen()
             End If
         End If
     Next
-    BeginWork
+    Set dst = ws.Cells(body.Row, c + 1).Resize(body.Rows.Count, cols)
     dst.Value = out
+    WriteHeaders hdr, labels
+    For j = 1 To cols
+        ws.Columns(c + j).AutoFit
+        If ws.Columns(c + j).ColumnWidth < 8 Then ws.Columns(c + j).ColumnWidth = 8
+    Next
     EndWork
+    dst.Select
+    Application.StatusBar = "Đã chèn " & cols & " cột mới bên phải cột họ tên."
 End Sub
 
 Public Sub GopCot()
-    Dim src As Range, dst As Range, sep As String, cancel As Boolean
-    Dim arr As Variant, out() As Variant, i As Long, j As Long, s As String, v As String
-    Set src = SelectedRange()
-    If src Is Nothing Then Exit Sub
-    If src.Areas.Count > 1 Or src.Columns.Count < 2 Then
+    Dim src As Range, ws As Worksheet, body As Range, hdr As Range, dst As Range, sep As String, cancel As Boolean
+    Dim arr As Variant, out() As Variant, i As Long, j As Long, s As String, v As String, c As Long
+
+    If TypeName(Selection) <> "Range" Then Msg "Hãy chọn các cột cần gộp.", MB_ICONWARN: Exit Sub
+    Set src = TrimToUsed(Selection.Areas(1))
+    If src Is Nothing Then Msg "Vùng chọn không có dữ liệu.", MB_ICONWARN: Exit Sub
+    If src.Columns.Count < 2 Then
         Msg "Hãy chọn một vùng gồm từ 2 cột liền nhau trở lên (ví dụ: Họ | Đệm | Tên).", MB_ICONWARN
         Exit Sub
     End If
-    sep = AskText("Ký tự nối giữa các cột (mặc định là một dấu cách):", " ", cancel)
+    sep = AskText("Ký tự nối giữa các cột (mặc định là một dấu cách)." & vbLf & _
+                  "Kết quả được ghi vào một cột MỚI chèn bên phải vùng chọn, không ghi đè dữ liệu.", " ", cancel)
     If cancel Then Exit Sub
     If Len(sep) = 0 Then sep = " "
-    Set dst = AskRange("Chọn ô đầu tiên để ghi kết quả:", src.Cells(1, src.Columns.Count).Offset(0, 1))
-    If dst Is Nothing Then Exit Sub
-    Set dst = dst.Cells(1, 1).Resize(src.Rows.Count, 1)
-    If Application.WorksheetFunction.CountA(dst) > 0 Then
-        If Not Hoi("Vùng kết quả " & dst.Address(False, False) & " đang có dữ liệu. Ghi đè?") Then Exit Sub
-    End If
-    arr = src.Value
-    ReDim out(1 To src.Rows.Count, 1 To 1)
-    For i = 1 To src.Rows.Count
+
+    Set ws = src.Worksheet
+    Set body = src
+    Set hdr = FindHeader(src, body)
+
+    BeginWork
+    c = src.Column + src.Columns.Count
+    ws.Columns(c).Insert Shift:=xlToRight, CopyOrigin:=xlFormatFromLeftOrAbove
+    arr = body.Value
+    ReDim out(1 To body.Rows.Count, 1 To 1)
+    For i = 1 To body.Rows.Count
         s = ""
-        For j = 1 To src.Columns.Count
+        For j = 1 To body.Columns.Count
             If Not IsError(arr(i, j)) Then
                 v = Trim$(CStr(arr(i, j)))
                 If Len(v) > 0 Then
@@ -208,9 +229,52 @@ Public Sub GopCot()
         Next
         out(i, 1) = SafeText(s)
     Next
-    BeginWork
+    Set dst = ws.Cells(body.Row, c).Resize(body.Rows.Count, 1)
     dst.Value = out
+    If Not hdr Is Nothing Then WriteHeaders hdr.Offset(0, src.Columns.Count - 1), Array("Họ và tên")
+    ws.Columns(c).AutoFit
     EndWork
+    dst.Select
+End Sub
+
+' True when a cell looks like a "Ho va ten" style header
+Private Function IsNameHeader(ByVal v As Variant) As Boolean
+    Dim t As String, w As Variant, k As Long, hasTen As Boolean, hasHo As Boolean
+    If VarType(v) <> vbString Then Exit Function
+    t = " " & LCase$(BoDau(CleanText(CStr(v)))) & " "
+    hasTen = InStr(t, " ten ") > 0
+    hasHo = InStr(t, " ho ") > 0
+    IsNameHeader = hasTen And (hasHo Or Trim$(t) = "ten")
+End Function
+
+' Finds the header of the first column of src: either the first selected cell,
+' or the cell (or merged block) just above the selection. Trims body accordingly.
+Private Function FindHeader(ByVal src As Range, ByRef body As Range) As Range
+    Dim h As Range, k As Long
+    If src.Rows.Count > 1 Then
+        If IsNameHeader(src.Cells(1, 1).Value) Or (src.Cells(1, 1).Font.Bold = True And src.Cells(2, 1).Font.Bold <> True) Then
+            Set FindHeader = src.Cells(1, 1).MergeArea
+            k = FindHeader.Rows.Count
+            If k >= src.Rows.Count Then k = 1
+            Set body = src.Offset(k, 0).Resize(src.Rows.Count - k)
+            Exit Function
+        End If
+    End If
+    If src.Row > 1 Then
+        Set h = src.Cells(1, 1).Offset(-1, 0).MergeArea
+        If IsNameHeader(h.Cells(1, 1).Value) Or (h.Cells(1, 1).Font.Bold = True And src.Cells(1, 1).Font.Bold <> True And VarType(h.Cells(1, 1).Value) = vbString) Then Set FindHeader = h
+    End If
+End Function
+
+' Writes labels into new header cells to the right of hdr, copying its format and merge
+Private Sub WriteHeaders(ByVal hdr As Range, ByVal labels As Variant)
+    Dim j As Long, d As Range
+    If hdr Is Nothing Then Exit Sub
+    For j = 0 To UBound(labels)
+        Set d = hdr.Offset(0, j + 1)
+        hdr.Copy Destination:=d
+        d.Cells(1, 1).Value = labels(j)
+    Next
 End Sub
 
 ' ---------- Vietnamese sorting ----------
