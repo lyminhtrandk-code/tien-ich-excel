@@ -55,7 +55,7 @@ function Convert-VbaLine([string]$line) {
     return $sb.ToString()
 }
 
-$modules = Get-ChildItem (Join-Path $srcVba '*.bas')
+$modules = @(Get-ChildItem (Join-Path $srcVba '*.bas')) + @(Get-ChildItem (Join-Path $srcVba '*.form.vba'))
 foreach ($m in $modules) {
     $lines = [IO.File]::ReadAllLines($m.FullName, [Text.Encoding]::UTF8)
     $out = foreach ($l in $lines) { Convert-VbaLine $l }
@@ -92,6 +92,14 @@ try {
     $vbp = $wb.VBProject
     $vbp.Name = 'TienIchExcel'
     foreach ($m in Get-ChildItem (Join-Path $tmp '*.bas')) { [void]$vbp.VBComponents.Import($m.FullName) }
+    # UserForms: empty form + code; controls are created at run time
+    foreach ($m in Get-ChildItem (Join-Path $tmp '*.form.vba')) {
+        $c = $vbp.VBComponents.Add(3)   # vbext_ct_MSForm
+        $c.Name = ($m.Name -replace '\.form\.vba$', '')
+        $cm = $c.CodeModule
+        if ($cm.CountOfLines -gt 0) { $cm.DeleteLines(1, $cm.CountOfLines) }
+        $cm.AddFromString([IO.File]::ReadAllText($m.FullName, [Text.Encoding]::ASCII))
+    }
     $wb.SaveAs($xlam, 55)   # xlOpenXMLAddIn
     $wb.Close($false)
 } finally {

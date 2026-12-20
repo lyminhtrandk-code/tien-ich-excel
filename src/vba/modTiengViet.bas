@@ -2,6 +2,9 @@ Attribute VB_Name = "modTiengViet"
 ' Vietnamese text tools: case, diacritics, cleaning, name split/join, sorting.
 Option Explicit
 
+' 0: ngang, huyen, hoi, nga, sac, nang   1: ngang, sac, huyen, hoi, nga, nang
+Public gToneOrder As Long
+
 ' ---------- text transforms ----------
 
 Public Function ProperCase(ByVal s As String) As String
@@ -262,102 +265,157 @@ Public Function SortKey(ByVal s As String) As String
             i = i + 1
         Loop
         prim = prim & LetterRank(base)
-        tones = tones & CStr(tone)
+        tones = tones & CStr(ToneRank(tone))
     Loop
     SortKey = prim & "00" & tones
 End Function
 
-Public Function NameSortKey(ByVal s As String) As String
-    Dim p As Long
-    s = CleanText(s)
-    If Len(s) = 0 Then NameSortKey = "9999": Exit Function
-    p = InStrRev(s, " ")
-    If p = 0 Then
-        NameSortKey = SortKey(s) & SortKey("")
+Private Function ToneRank(ByVal t As Long) As Long
+    ' t: 0 ngang, 1 huyen, 2 hoi, 3 nga, 4 sac, 5 nang
+    If gToneOrder = 1 Then
+        Select Case t
+            Case 4: ToneRank = 1
+            Case 1: ToneRank = 2
+            Case 2: ToneRank = 3
+            Case 3: ToneRank = 4
+            Case Else: ToneRank = t
+        End Select
     Else
-        NameSortKey = SortKey(Mid$(s, p + 1)) & SortKey(Left$(s, p - 1))
+        ToneRank = t
     End If
 End Function
 
-Public Sub SapXepTiengViet()
-    Dim data As Range, body As Range, keyCell As Range, ws As Worksheet, helper As Range
-    Dim hasHeader As Boolean, byName As Boolean, desc As Boolean, ans As Long
-    Dim helperCol As Long, keyIdx As Long, i As Long, vals As Variant, keys() As Variant, s As String
-    Dim inserted As Boolean
-
-    If TypeName(Selection) <> "Range" Then Msg "Hãy chọn một ô trong bảng dữ liệu trước.", MB_ICONWARN: Exit Sub
-    Set data = AskRange("Chọn vùng dữ liệu cần sắp xếp (chọn đủ tất cả các cột của bảng):", ActiveCell.CurrentRegion)
-    If data Is Nothing Then Exit Sub
-    Set data = data.Areas(1)
-    Set keyCell = AskRange("Chọn một ô thuộc cột dùng để sắp xếp (ví dụ cột Họ và tên):", ActiveCell)
-    If keyCell Is Nothing Then Exit Sub
-    If Not keyCell.Worksheet Is data.Worksheet Or keyCell.Column < data.Column Or keyCell.Column >= data.Column + data.Columns.Count Then
-        Msg "Ô dùng để sắp xếp phải nằm trong vùng dữ liệu đã chọn.", MB_ICONWARN
-        Exit Sub
-    End If
-    hasHeader = Hoi("Dòng đầu tiên của vùng là dòng tiêu đề?")
-    ans = HoiBa("Cột này là HỌ VÀ TÊN đầy đủ?" & vbLf & _
-                "  Có: sắp theo Tên, rồi đến Họ và đệm" & vbLf & _
-                "  Không: sắp theo toàn bộ nội dung ô")
-    If ans = IDCANCEL Then Exit Sub
-    byName = (ans = IDYES)
-    ans = HoiBa("Sắp xếp tăng dần (A -> Z)?" & vbLf & "Chọn Không để sắp giảm dần (Z -> A).")
-    If ans = IDCANCEL Then Exit Sub
-    desc = (ans = IDNO)
-
-    If hasHeader Then
-        If data.Rows.Count < 3 Then Exit Sub
-        Set body = data.Offset(1, 0).Resize(data.Rows.Count - 1)
-    Else
-        If data.Rows.Count < 2 Then Exit Sub
-        Set body = data
-    End If
-    Set ws = data.Worksheet
-    keyIdx = keyCell.Column - data.Column + 1
-
-    vals = Values2D(body.Columns(keyIdx))
-    ReDim keys(1 To body.Rows.Count, 1 To 1)
-    For i = 1 To body.Rows.Count
-        If IsError(vals(i, 1)) Then s = "" Else s = CStr(vals(i, 1))
-        If byName Then
-            keys(i, 1) = NameSortKey(s)
-        ElseIf Len(CleanText(s)) = 0 Then
-            keys(i, 1) = "9999"
-        Else
-            keys(i, 1) = SortKey(s)
-        End If
+' Split a full name into ho (first word), lot (middle words), ten (last word)
+Public Sub SplitName(ByVal s As String, ByRef ho As String, ByRef lot As String, ByRef ten As String)
+    Dim w As Variant, n As Long, k As Long
+    ho = ""
+    lot = ""
+    ten = ""
+    s = CleanText(s)
+    If Len(s) = 0 Then Exit Sub
+    w = Split(s, " ")
+    n = UBound(w) + 1
+    ten = w(n - 1)
+    If n >= 2 Then ho = w(0)
+    For k = 1 To n - 2
+        If Len(lot) > 0 Then lot = lot & " "
+        lot = lot & w(k)
     Next
+End Sub
+
+' mode: 1 Ten-Ho-Lot, 2 Ten-Lot-Ho, 3 whole cell, 4 numbers. Empty result = blank (sorted last).
+Private Function MakeKey(ByVal v As Variant, ByVal mode As Long) As Variant
+    Dim s As String, ho As String, lot As String, ten As String
+    If IsError(v) Or IsEmpty(v) Then Exit Function
+    If mode = 4 Then
+        If IsNumeric(v) Then MakeKey = CDbl(v)
+        Exit Function
+    End If
+    s = CleanText(CStr(v))
+    If Len(s) = 0 Then Exit Function
+    If mode = 1 Or mode = 2 Then
+        SplitName s, ho, lot, ten
+        If mode = 1 Then
+            MakeKey = SortKey(ten) & SortKey(ho) & SortKey(lot)
+        Else
+            MakeKey = SortKey(ten) & SortKey(lot) & SortKey(ho)
+        End If
+    Else
+        MakeKey = SortKey(s)
+    End If
+End Function
+
+' Sorts the rows of data below hdrRows header rows. Returns "" or an error message.
+Public Function DoVietSort(ByVal data As Range, ByVal hdrRows As Long, ByVal key1 As Long, ByVal mode As Long, _
+                           ByVal desc1 As Boolean, ByVal key2 As Long, ByVal desc2 As Boolean, ByVal toneOrder As Long) As String
+    Dim ws As Worksheet, body As Range, h1 As Range, h2 As Range, nRows As Long, nH As Long, hc As Long
+    Dim v As Variant, k1() As Variant, k2() As Variant, i As Long, inserted As Long, allNum As Boolean, s As String
+    gToneOrder = toneOrder
+    nRows = data.Rows.Count - hdrRows
+    If nRows < 2 Then DoVietSort = "Không đủ dòng dữ liệu để sắp xếp.": Exit Function
+    Set ws = data.Worksheet
+    Set body = data.Offset(hdrRows, 0).Resize(nRows)
+
+    v = Values2D(body.Columns(key1))
+    ReDim k1(1 To nRows, 1 To 1)
+    For i = 1 To nRows
+        k1(i, 1) = MakeKey(v(i, 1), mode)
+    Next
+    If key2 > 0 Then
+        v = Values2D(body.Columns(key2))
+        allNum = True
+        For i = 1 To nRows
+            If Not IsError(v(i, 1)) Then
+                If Not IsEmpty(v(i, 1)) And Not IsNumeric(v(i, 1)) Then allNum = False
+            End If
+        Next
+        ReDim k2(1 To nRows, 1 To 1)
+        For i = 1 To nRows
+            If allNum Then k2(i, 1) = MakeKey(v(i, 1), 4) Else k2(i, 1) = MakeKey(v(i, 1), 3)
+        Next
+        nH = 2
+    Else
+        nH = 1
+    End If
 
     On Error GoTo Fail
     BeginWork
-    helperCol = data.Column + data.Columns.Count
-    ws.Columns(helperCol).Insert
-    inserted = True
-    Set helper = ws.Cells(body.Row, helperCol).Resize(body.Rows.Count, 1)
-    helper.NumberFormat = "@"
-    helper.Value = keys
+    hc = data.Column + data.Columns.Count
+    ws.Range(ws.Columns(hc), ws.Columns(hc + nH - 1)).Insert
+    inserted = nH
+    Set h1 = ws.Cells(body.Row, hc).Resize(nRows, 1)
+    If mode = 4 Then h1.NumberFormat = "General" Else h1.NumberFormat = "@"
+    h1.Value = k1
+    If nH = 2 Then
+        Set h2 = h1.Offset(0, 1)
+        If allNum Then h2.NumberFormat = "General" Else h2.NumberFormat = "@"
+        h2.Value = k2
+    End If
     With ws.Sort
         .SortFields.Clear
-        If desc Then
-            .SortFields.Add Key:=helper, Order:=xlDescending, DataOption:=xlSortNormal
+        If desc1 Then
+            .SortFields.Add Key:=h1, Order:=xlDescending, DataOption:=xlSortNormal
         Else
-            .SortFields.Add Key:=helper, Order:=xlAscending, DataOption:=xlSortNormal
+            .SortFields.Add Key:=h1, Order:=xlAscending, DataOption:=xlSortNormal
         End If
-        .SetRange body.Resize(, body.Columns.Count + 1)
+        If nH = 2 Then
+            If desc2 Then
+                .SortFields.Add Key:=h2, Order:=xlDescending, DataOption:=xlSortNormal
+            Else
+                .SortFields.Add Key:=h2, Order:=xlAscending, DataOption:=xlSortNormal
+            End If
+        End If
+        .SetRange body.Resize(, body.Columns.Count + nH)
         .Header = xlNo
         .MatchCase = False
         .Orientation = xlTopToBottom
         .Apply
         .SortFields.Clear
     End With
-    ws.Columns(helperCol).Delete
+    ws.Range(ws.Columns(hc), ws.Columns(hc + nH - 1)).Delete
     EndWork
-    Exit Sub
+    Exit Function
 Fail:
-    Dim errText As String
-    errText = Err.Description
+    s = Err.Description
     On Error Resume Next
-    If inserted Then ws.Columns(helperCol).Delete
+    If inserted > 0 Then ws.Range(ws.Columns(hc), ws.Columns(hc + inserted - 1)).Delete
     EndWork
-    Msg "Không sắp xếp được: " & errText, MB_ICONWARN
+    DoVietSort = "Không sắp xếp được: " & s & vbLf & vbLf & _
+                 "Nếu vùng có ô gộp (merge), hãy bỏ gộp hoặc tích đúng ô ""Có dòng tiêu đề""."
+End Function
+
+Public Sub SapXepTiengViet()
+    Dim data As Range, f As frmSapXep
+    If TypeName(Selection) <> "Range" Then Msg "Hãy chọn vùng dữ liệu cần sắp xếp trước.", MB_ICONWARN: Exit Sub
+    If Selection.Cells.CountLarge = 1 Then
+        Set data = ActiveCell.CurrentRegion
+    Else
+        Set data = TrimToUsed(Selection.Areas(1))
+    End If
+    If data Is Nothing Then Msg "Vùng chọn không có dữ liệu.", MB_ICONWARN: Exit Sub
+    If data.Rows.Count < 2 Then Msg "Hãy chọn vùng có ít nhất 2 dòng dữ liệu.", MB_ICONWARN: Exit Sub
+    Set f = New frmSapXep
+    f.Setup data
+    f.Show
+    Unload f
 End Sub

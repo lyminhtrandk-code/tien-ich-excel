@@ -114,7 +114,7 @@
       <h1>Xử lý dữ liệu <em>tiếng Việt</em> trong Excel chỉ với một cú nhấp</h1>
       <p class="lead">Thêm một thẻ mới trên thanh Ribbon với 35 công cụ: sắp xếp đúng thứ tự tiếng Việt, tách họ tên, bỏ dấu, đọc số thành chữ, gộp và tách file, xuất PDF.</p>
       <div class="btns">
-        <a class="btn primary" href="download/TienIchExcel.xlam" download>⬇ Tải TienIchExcel.xlam</a>
+        <a class="btn primary" href="download/TienIchExcel-Setup.exe" download>⬇ Tải bộ cài (tự động)</a>
         <a class="btn ghost" href="#cai-dat">Hướng dẫn cài đặt</a>
       </div>
       <p class="meta">Phiên bản 1.0.0 · Excel 2010 trở lên trên Windows · Giấy phép MIT</p>
@@ -147,7 +147,7 @@
       <div class="card">
         <h3><span class="ic">Aa</span>Tiếng Việt</h3>
         <ul>
-          <li><b>Sắp xếp tiếng Việt</b>: đúng thứ tự a, ă, â, b, … đ …; với cột họ tên sẽ sắp theo Tên rồi đến Họ đệm</li>
+          <li><b>Sắp xếp tiếng Việt</b>: đúng thứ tự a, ă, â, b, … đ …; hộp thoại cho chọn 2 cột khoá, tăng/giảm, sắp theo Tên → Họ → Chữ lót hoặc Tên → Chữ lót → Họ, cột số, dòng tiêu đề (kể cả tiêu đề gộp ô) và thứ tự dấu thanh</li>
           <li><b>Đổi kiểu chữ</b>: CHỮ HOA, chữ thường, Viết Hoa Đầu Từ, Viết hoa đầu câu</li>
           <li><b>Xoá dấu</b>: Nguyễn Văn Ánh → Nguyen Van Anh</li>
           <li><b>Chuẩn hoá</b>: bỏ khoảng trắng thừa, đưa về một kiểu Unicode thống nhất</li>
@@ -209,12 +209,12 @@
 <section id="cai-dat" class="alt">
   <div class="wrap">
     <h2>Cài đặt trong 1 phút</h2>
-    <p class="sub">Không cần quyền quản trị, không cài thêm phần mềm.</p>
+    <p class="sub">Bộ cài tự làm hết: chép add-in, bỏ chặn và bật trong Excel. Không cần quyền quản trị.</p>
     <ol class="steps">
-      <li><b>Tải file</b><span>Bấm nút “Tải TienIchExcel.xlam” ở đầu trang, lưu vào một thư mục cố định, ví dụ <code>Documents\TienIchExcel</code>.</span></li>
-      <li><b>Bỏ chặn file</b><span>Nhấp phải vào file → <b>Properties</b> → tích ô <b>Unblock</b> (Bỏ chặn) → OK. Windows chặn macro trong file tải từ Internet nên phải làm bước này.</span></li>
-      <li><b>Bật add-in trong Excel</b><span>Mở Excel → <b>File</b> → <b>Options</b> → <b>Add-ins</b> → ở ô <b>Manage</b> chọn <b>Excel Add-ins</b> → <b>Go…</b> → <b>Browse…</b> → chọn file vừa tải → OK. <b>Không bấm đúp</b> vào file để mở.</span></li>
-      <li><b>Dùng ngay</b><span>Thẻ <b>Tiện ích Excel</b> xuất hiện trên Ribbon và tự mở mỗi lần bạn khởi động Excel.</span></li>
+      <li><b>Tải bộ cài</b><span>Bấm nút “Tải bộ cài” ở đầu trang để tải <code>TienIchExcel-Setup.exe</code>.</span></li>
+      <li><b>Bấm đúp để chạy</b><span>Nếu Windows hiện “Windows protected your PC”, bấm <b>More info</b> → <b>Run anyway</b> (bộ cài miễn phí nên chưa có chữ ký số).</span></li>
+      <li><b>Bấm OK</b><span>Nếu Excel đang mở, bộ cài nhắc bạn lưu và đóng Excel rồi bấm <b>Retry</b>.</span></li>
+      <li><b>Mở Excel</b><span>Thẻ <b>Tiện ích Excel</b> xuất hiện trên Ribbon và tự mở mỗi lần bạn khởi động Excel.</span></li>
     </ol>
     <div class="note"><b>Lưu ý:</b> thao tác của tiện ích (cũng như mọi macro) không hoàn tác được bằng Ctrl+Z. Hãy lưu file trước khi xử lý dữ liệu quan trọng.</div>
   </div>
@@ -225,9 +225,11 @@
     <h2>Hỏi đáp</h2>
     <p class="sub">Một số câu hỏi hay gặp.</p>
     <details><summary>Cài xong nhưng không thấy thẻ “Tiện ích Excel”?</summary>
-      <p>Thường là do file còn bị Windows chặn. Đóng Excel, làm lại bước 2 (Unblock), rồi mở lại Excel. Nếu vẫn không thấy, vào File → Options → Add-ins, kiểm tra TienIchExcel có nằm trong danh sách “Disabled Application Add-ins” không.</p></details>
-    <details><summary>Bấm đúp vào file thì báo “This file type is not supported in Protected View”?</summary>
-      <p>Đừng bấm đúp để mở file .xlam. Hãy bỏ chặn file (nhấp phải → Properties → tích Unblock → OK) rồi cài qua File → Options → Add-ins → Go… → Browse… như ở bước 3. Excel mở file tải từ Internet ở chế độ Protected View, mà chế độ này không mở được file add-in.</p></details>
+      <p>Đóng hẳn Excel rồi mở lại. Nếu vẫn không thấy, vào File → Options → Add-ins, xem “Tiện ích Excel” có nằm trong danh sách “Disabled Application Add-ins” không; nếu có, ở ô Manage chọn Disabled Items → Go… để bật lại.</p></details>
+    <details><summary>Không chạy được file .exe, muốn cài thủ công?</summary>
+      <p><a href="download/TienIchExcel.xlam" download>Tải file TienIchExcel.xlam</a>. Nhấp phải vào file → Properties → tích Unblock → OK. Mở Excel → File → Options → Add-ins → Manage: Excel Add-ins → Go… → Browse… → chọn file → OK. Không bấm đúp vào file .xlam: Excel sẽ báo “This file type is not supported in Protected View”.</p></details>
+    <details><summary>Gỡ cài đặt thế nào?</summary>
+      <p>Trong Excel vào File → Options → Add-ins → Go…, bỏ tích “Tiện ích Excel” rồi bấm OK. Muốn xoá hẳn, xoá file <code>%APPDATA%\Microsoft\AddIns\TienIchExcel.xlam</code>.</p></details>
     <details><summary>Gửi file có hàm =DOCSO cho người khác thì sao?</summary>
       <p>Máy chưa cài tiện ích sẽ thấy lỗi #NAME?. Khi chèn hàm bằng nút trên Ribbon, chọn “Không” ở câu hỏi giữ công thức để chỉ ghi kết quả dạng chữ, khi đó ai mở file cũng xem được.</p></details>
     <details><summary>Có chạy trên Excel cho Mac hoặc Excel Online không?</summary>
