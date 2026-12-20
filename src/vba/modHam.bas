@@ -83,7 +83,7 @@ End Function
 
 ' =TINHTHOIGIAN(tu_ngay, [den_ngay]) -> "x năm y tháng z ngày"
 Public Function TINHTHOIGIAN(ByVal TuNgay As Variant, Optional ByVal DenNgay As Variant) As Variant
-    Dim d1 As Date, d2 As Date, m As Long, y As Long, d As Long, s As String
+    Dim d1 As Variant, d2 As Variant, tmp As Variant, m As Long, y As Long, d As Long, s As String, future As Boolean
     On Error GoTo EH
     If IsMissing(DenNgay) Then Application.Volatile
     If IsObject(TuNgay) Then TuNgay = TuNgay.Cells(1, 1).Value
@@ -91,16 +91,15 @@ Public Function TINHTHOIGIAN(ByVal TuNgay As Variant, Optional ByVal DenNgay As 
         If IsObject(DenNgay) Then DenNgay = DenNgay.Cells(1, 1).Value
     End If
     If IsEmpty(TuNgay) Then TINHTHOIGIAN = "": Exit Function
-    If Not IsDate(TuNgay) And Not IsNumeric(TuNgay) Then TINHTHOIGIAN = CVErr(xlErrValue): Exit Function
-    d1 = CDate(TuNgay)
+    d1 = ToDateVN(TuNgay)
+    If IsNull(d1) Then TINHTHOIGIAN = CVErr(xlErrValue): Exit Function
     If IsMissing(DenNgay) Then
         d2 = Date
-    ElseIf IsDate(DenNgay) Or IsNumeric(DenNgay) Then
-        d2 = CDate(DenNgay)
     Else
-        TINHTHOIGIAN = CVErr(xlErrValue): Exit Function
+        d2 = ToDateVN(DenNgay)
+        If IsNull(d2) Then TINHTHOIGIAN = CVErr(xlErrValue): Exit Function
     End If
-    If d2 < d1 Then TINHTHOIGIAN = CVErr(xlErrNum): Exit Function
+    If d2 < d1 Then future = True: tmp = d1: d1 = d2: d2 = tmp
     m = DateDiff("m", d1, d2)
     If DateAdd("m", m, d1) > d2 Then m = m - 1
     d = d2 - DateAdd("m", m, d1)
@@ -109,10 +108,37 @@ Public Function TINHTHOIGIAN(ByVal TuNgay As Variant, Optional ByVal DenNgay As 
     If y > 0 Then s = y & " năm"
     If m > 0 Then s = s & " " & m & " tháng"
     If d > 0 Or Len(s) = 0 Then s = s & " " & d & " ngày"
-    TINHTHOIGIAN = Trim$(s)
+    s = Trim$(s)
+    If future Then s = "Còn " & s
+    TINHTHOIGIAN = s
     Exit Function
 EH:
     TINHTHOIGIAN = CVErr(xlErrValue)
+End Function
+
+' Date from a cell value; text like 21/12/2026, 21-12-2026, 21.12.2026 is read as day/month/year.
+' Returns Null when it is not a date.
+Private Function ToDateVN(ByVal v As Variant) As Variant
+    Dim s As String, p As Variant, dd As Long, mm As Long, yy As Long
+    ToDateVN = Null
+    If IsError(v) Or IsEmpty(v) Then Exit Function
+    If VarType(v) = vbDate Then ToDateVN = Int(CDbl(v)): Exit Function
+    If IsNumeric(v) And VarType(v) <> vbString Then ToDateVN = Int(CDbl(v)): Exit Function
+    s = Trim$(CStr(v))
+    s = Replace(Replace(s, "-", "/"), ".", "/")
+    p = Split(s, "/")
+    If UBound(p) = 2 Then
+        If IsNumeric(p(0)) And IsNumeric(p(1)) And IsNumeric(Left$(p(2), 4)) Then
+            dd = CLng(p(0)): mm = CLng(p(1)): yy = CLng(Left$(Trim$(p(2)), 4))
+            If yy < 100 Then yy = yy + IIf(yy < 50, 2000, 1900)
+            If mm >= 1 And mm <= 12 And dd >= 1 And dd <= 31 Then
+                If Day(DateSerial(yy, mm, dd)) = dd Then ToDateVN = CDbl(DateSerial(yy, mm, dd)): Exit Function
+            End If
+            Exit Function
+        End If
+    End If
+    If IsNumeric(s) Then ToDateVN = Int(CDbl(s)): Exit Function
+    If IsDate(s) Then ToDateVN = Int(CDbl(CDate(s)))
 End Function
 
 ' ---------- ribbon commands ----------
